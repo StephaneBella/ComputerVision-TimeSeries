@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Secrets & données locales
+.env
+*.sqlite3
+mlflow.db
+
+# Jupyter / entraînement
+.ipynb_checkpoints/
+lightning_logs/
+mlruns/
+
+# Jeux de données bruts (téléchargés via kagglehub, trop volumineux)
+Applied_Computer_vision/Data/*
+Deep_Learning_for_Time_Series/data/*
+
+# Django
+staticfiles/
+
+# Divers
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

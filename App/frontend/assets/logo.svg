@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="48" viewBox="0 0 220 48">
+  <g transform="translate(6,6)">
+    <ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(35 18 18)" fill="#7FD1AE"/>
+    <ellipse cx="18" cy="18" rx="3" ry="11" transform="rotate(35 18 18)" fill="#0F2F25" opacity="0.35"/>
+  </g>
+  <text x="50" y="22" font-family="Inter, Segoe UI, sans-serif" font-size="17" font-weight="700" fill="#E6EFEA">ORYZA</text>
+  <text x="50" y="39" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="500" letter-spacing="1.6" fill="#9FC3B3">GLOBAL TRADING</text>
+</svg>

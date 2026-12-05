@@ -1,0 +1,392 @@
+/* ==========================================================================
+   Oryza Global Trading — Feuille de style principale
+   --------------------------------------------------------------------------
+   1. Polices & icônes          7. Formulaires & champs
+   2. Design tokens             8. Onglets, expanders, tableaux, alertes
+   3. Base & typographie        9. Composants maison (ogt-*)
+   4. Habillage Streamlit      10. Utilitaires
+   5. Navigation (onglets)     11. Responsive & impression
+   6. Cartes & indicateurs
+   ========================================================================== */
+
+/* 1. Polices & icônes ------------------------------------------------------ */
+/* Les icônes utilisent la police « Material Symbols Rounded » déjà embarquée par Streamlit
+   (servie localement avec ses propres icônes) : aucun téléchargement externe nécessaire.
+   Ne PAS redéclarer cette famille via Google Fonts : en cas d'échec réseau, la déclaration
+   cassée masquerait la police locale et les noms d'icônes s'afficheraient en texte. */
+
+/* 2. Design tokens --------------------------------------------------------- */
+:root {
+    /* Marque */
+    --ogt-brand-900: #0F2F25;
+    --ogt-brand-700: #0E5A43;
+    --ogt-brand-500: #1F7A5C;
+    --ogt-brand-300: #7FD1AE;
+    --ogt-brand-100: #E7F1EC;
+    --ogt-brand-50:  #F1F6F3;
+
+    /* Neutres */
+    --ogt-ink:        #191919;
+    --ogt-ink-2:      #3D4A44;
+    --ogt-muted:      #5F6B66;
+    --ogt-subtle:     #8A948F;
+    --ogt-line:       #E3E7E5;
+    --ogt-line-soft:  #ECEFED;
+    --ogt-surface:    #FFFFFF;
+    --ogt-plane:      #F6F7F6;
+
+    /* Données (palette validée daltonisme) */
+    --ogt-data-1: #257DE0;
+    --ogt-data-2: #F47230;
+
+    /* Statuts (toujours accompagnés d'une icône et d'un libellé) */
+    --ogt-good: #0AAC23;      --ogt-good-ink: #006C10;      --ogt-good-bg: #E9F7EC;
+    --ogt-warn: #FBB315;      --ogt-warn-ink: #7A5200;      --ogt-warn-bg: #FFF6E0;
+    --ogt-crit: #DC3C3D;      --ogt-crit-ink: #A32122;      --ogt-crit-bg: #FDECEC;
+
+    /* Formes & profondeur */
+    --ogt-radius-sm: 8px;
+    --ogt-radius-md: 12px;
+    --ogt-radius-lg: 16px;
+    --ogt-radius-xl: 20px;
+    --ogt-shadow-xs: 0 1px 2px rgba(15, 47, 37, .05);
+    --ogt-shadow-sm: 0 1px 3px rgba(15, 47, 37, .06), 0 1px 2px rgba(15, 47, 37, .04);
+    --ogt-shadow-md: 0 6px 16px -4px rgba(15, 47, 37, .10), 0 2px 6px -2px rgba(15, 47, 37, .06);
+    --ogt-shadow-lg: 0 18px 40px -12px rgba(15, 47, 37, .22);
+    --ogt-ring: 0 0 0 3px rgba(14, 90, 67, .18);
+
+    /* Typographie */
+    --ogt-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    /* Mouvement */
+    --ogt-ease: cubic-bezier(.2, .7, .2, 1);
+    --ogt-fast: 140ms;
+    --ogt-base: 220ms;
+}
+
+/* 3. Base & typographie ---------------------------------------------------- */
+/* La police du texte est fixée par le thème (config.toml). On ne force PAS font-family sur
+   les éléments Streamlit ([class*="st-"]) : cela écraserait la police des icônes Material
+   et afficherait leur nom en texte au lieu du pictogramme. */
+html, body {font-family: var(--ogt-font);}
+
+/* Garde-fou : les icônes (natives Streamlit et maison) gardent toujours leur police */
+[data-testid="stIconMaterial"], .ogt-icon {
+    font-family: "Material Symbols Rounded" !important;
+    font-feature-settings: "liga" !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+}
+body {-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;}
+h1, h2, h3, h4 {letter-spacing: -0.018em; color: var(--ogt-ink);}
+p, li {line-height: 1.55;}
+::selection {background: var(--ogt-brand-100); color: var(--ogt-brand-900);}
+a {transition: color var(--ogt-fast) var(--ogt-ease);}
+
+/* Barres de défilement discrètes */
+* {scrollbar-width: thin; scrollbar-color: #C9D1CD transparent;}
+*::-webkit-scrollbar {width: 10px; height: 10px;}
+*::-webkit-scrollbar-thumb {background: #C9D1CD; border-radius: 999px; border: 3px solid transparent;
+                            background-clip: content-box;}
+*::-webkit-scrollbar-thumb:hover {background-color: #A9B4AE;}
+
+/* 4. Habillage Streamlit --------------------------------------------------- */
+#MainMenu, footer, [data-testid="stDeployButton"], [data-testid="stStatusWidget"],
+[data-testid="stDecoration"] {display: none !important;}
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display: none !important;}
+
+.block-container {padding-top: 5.5rem; padding-bottom: 4rem; max-width: 1280px;}
+[data-testid="stVerticalBlock"] {gap: .9rem;}
+hr {margin: 1.4rem 0 !important; border-color: var(--ogt-line) !important;}
+
+/* 5. Navigation par onglets (barre du haut) -------------------------------- */
+[data-testid="stHeader"] {
+    background: rgba(255, 255, 255, .86);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--ogt-line);
+    box-shadow: var(--ogt-shadow-xs);
+}
+[data-testid="stTopNavLink"] {
+    position: relative;
+    border-radius: var(--ogt-radius-sm);
+    padding: .45rem .95rem;
+    transition: background var(--ogt-fast) var(--ogt-ease), color var(--ogt-fast) var(--ogt-ease);
+}
+[data-testid="stTopNavLink"] span {font-weight: 500; color: var(--ogt-ink-2);}
+[data-testid="stTopNavLink"]:hover {background: var(--ogt-brand-50);}
+[data-testid="stTopNavLink"][aria-current="page"],
+[data-testid="stTopNavLink"]:has([aria-current="page"]) {background: var(--ogt-brand-100);}
+[data-testid="stTopNavLink"][aria-current="page"] span,
+[data-testid="stTopNavLink"]:has([aria-current="page"]) span {color: var(--ogt-brand-700); font-weight: 650;}
+
+/* 6. Cartes & indicateurs -------------------------------------------------- */
+[data-testid="stMetric"] {
+    background: var(--ogt-surface);
+    border: 1px solid var(--ogt-line);
+    border-radius: var(--ogt-radius-md);
+    padding: 14px 18px 12px;
+    box-shadow: var(--ogt-shadow-xs);
+    transition: box-shadow var(--ogt-base) var(--ogt-ease), transform var(--ogt-base) var(--ogt-ease),
+                border-color var(--ogt-base) var(--ogt-ease);
+}
+[data-testid="stMetric"]:hover {box-shadow: var(--ogt-shadow-md); border-color: #D3DAD6;}
+[data-testid="stMetricLabel"] p {
+    font-size: .72rem; font-weight: 600; color: var(--ogt-muted);
+    text-transform: uppercase; letter-spacing: .07em;
+}
+[data-testid="stMetricValue"] {font-size: 1.6rem; font-weight: 650; color: var(--ogt-ink);
+                               font-variant-numeric: tabular-nums;}
+[data-testid="stMetricDelta"] {font-size: .82rem;}
+
+/* Conteneurs à bordure (st.container(border=True)) -> cartes blanches */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+    background: var(--ogt-surface);
+    border-radius: var(--ogt-radius-lg);
+    box-shadow: var(--ogt-shadow-xs);
+}
+
+/* 7. Formulaires & champs -------------------------------------------------- */
+[data-testid="stForm"] {
+    background: var(--ogt-surface);
+    border: 1px solid var(--ogt-line) !important;
+    border-radius: var(--ogt-radius-lg);
+    padding: 1.5rem 1.6rem;
+    box-shadow: var(--ogt-shadow-sm);
+}
+[data-testid="stWidgetLabel"] p {font-weight: 550; color: var(--ogt-ink-2);}
+
+/* Boutons */
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+    background: linear-gradient(180deg, var(--ogt-brand-500) 0%, var(--ogt-brand-700) 100%) !important;
+    border: 1px solid var(--ogt-brand-700) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    letter-spacing: .01em;
+    box-shadow: 0 1px 2px rgba(15, 47, 37, .18), inset 0 1px 0 rgba(255, 255, 255, .12);
+    transition: transform var(--ogt-fast) var(--ogt-ease), box-shadow var(--ogt-base) var(--ogt-ease),
+                filter var(--ogt-fast) var(--ogt-ease);
+}
+[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 8px 18px -6px rgba(14, 90, 67, .45);
+    transform: translateY(-1px);
+}
+[data-testid="stBaseButton-primary"]:active,
+[data-testid="stBaseButton-primaryFormSubmit"]:active {transform: translateY(0); filter: brightness(.97);}
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-secondaryFormSubmit"] {
+    background: var(--ogt-surface) !important;
+    font-weight: 550 !important;
+    transition: border-color var(--ogt-fast) var(--ogt-ease), background var(--ogt-fast) var(--ogt-ease);
+}
+[data-testid="stBaseButton-secondary"]:hover {border-color: var(--ogt-brand-500) !important;
+                                              background: var(--ogt-brand-50) !important;}
+button:focus-visible, a:focus-visible, input:focus-visible {outline: none !important; box-shadow: var(--ogt-ring) !important;}
+
+/* Champs de saisie & listes */
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] {
+    background: var(--ogt-surface) !important;
+    transition: border-color var(--ogt-fast) var(--ogt-ease), box-shadow var(--ogt-base) var(--ogt-ease);
+}
+[data-baseweb="input"]:focus-within, [data-baseweb="select"] > div:focus-within,
+[data-baseweb="textarea"]:focus-within {border-color: var(--ogt-brand-500) !important; box-shadow: var(--ogt-ring);}
+
+/* Zone de dépôt de fichiers */
+[data-testid="stFileUploaderDropzone"] {
+    background: linear-gradient(180deg, #FBFCFB 0%, var(--ogt-brand-50) 100%);
+    border: 1.5px dashed #B7C8BF !important;
+    border-radius: var(--ogt-radius-md);
+    padding: 1.4rem 1.2rem;
+    transition: border-color var(--ogt-base) var(--ogt-ease), background var(--ogt-base) var(--ogt-ease),
+                box-shadow var(--ogt-base) var(--ogt-ease);
+}
+[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--ogt-brand-500) !important;
+    background: var(--ogt-brand-100);
+    box-shadow: var(--ogt-ring);
+}
+[data-testid="stFileUploaderFile"] {border-radius: var(--ogt-radius-sm);}
+
+/* Contrôle segmenté & curseurs */
+[data-testid="stButtonGroup"] button {transition: background var(--ogt-fast) var(--ogt-ease);}
+
+/* 8. Onglets, expanders, tableaux, alertes ---------------------------------- */
+.stTabs [data-baseweb="tab-list"] {gap: .2rem; border-bottom: 1px solid var(--ogt-line);}
+.stTabs [data-baseweb="tab"] {
+    padding: .65rem 1.05rem; font-weight: 500; color: var(--ogt-muted);
+    border-radius: var(--ogt-radius-sm) var(--ogt-radius-sm) 0 0;
+    transition: color var(--ogt-fast) var(--ogt-ease), background var(--ogt-fast) var(--ogt-ease);
+}
+.stTabs [data-baseweb="tab"]:hover {color: var(--ogt-brand-700); background: var(--ogt-brand-50);}
+.stTabs [aria-selected="true"] {color: var(--ogt-brand-700) !important; font-weight: 650;}
+.stTabs [data-baseweb="tab-highlight"] {background: var(--ogt-brand-700); height: 3px; border-radius: 3px 3px 0 0;}
+.stTabs [data-baseweb="tab-panel"] {padding-top: 1.1rem;}
+
+[data-testid="stExpander"] details {
+    background: var(--ogt-surface);
+    border-radius: var(--ogt-radius-md);
+    border-color: var(--ogt-line) !important;
+    box-shadow: var(--ogt-shadow-xs);
+    transition: box-shadow var(--ogt-base) var(--ogt-ease);
+}
+[data-testid="stExpander"] details:hover {box-shadow: var(--ogt-shadow-sm);}
+[data-testid="stExpander"] summary {font-weight: 600; color: var(--ogt-ink-2);}
+[data-testid="stExpander"] summary:hover {color: var(--ogt-brand-700);}
+
+[data-testid="stDataFrame"] {border-radius: var(--ogt-radius-md); overflow: hidden; box-shadow: var(--ogt-shadow-xs);}
+[data-testid="stAlert"] {border-radius: var(--ogt-radius-md);}
+[data-testid="stPlotlyChart"] {background: var(--ogt-surface); border: 1px solid var(--ogt-line);
+                               border-radius: var(--ogt-radius-lg); padding: .6rem .8rem .2rem;
+                               box-shadow: var(--ogt-shadow-xs);}
+[data-testid="stImage"] img, [data-testid="stImage"] {border-radius: var(--ogt-radius-md);}
+[data-testid="stCaptionContainer"] {color: var(--ogt-muted);}
+
+/* 9. Composants maison (ogt-*) --------------------------------------------- */
+.ogt-icon {
+    font-family: "Material Symbols Rounded";
+    font-weight: 400; font-style: normal; font-size: 1.2em; line-height: 1;
+    display: inline-block; vertical-align: -0.2em;
+    /* Boîte carrée d'1 em : même si la police manquait, le nom de l'icône ne déborderait pas */
+    width: 1em; height: 1em; overflow: hidden; flex-shrink: 0;
+    letter-spacing: normal; text-transform: none; white-space: nowrap; word-wrap: normal; direction: ltr;
+    font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased;
+    user-select: none;
+}
+
+/* En-têtes de page */
+.ogt-eyebrow {display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700;
+              letter-spacing: .13em; text-transform: uppercase; color: var(--ogt-brand-700); margin-bottom: .25rem;}
+.ogt-title {font-size: 2rem; font-weight: 700; color: var(--ogt-ink); margin: 0; line-height: 1.18;
+            letter-spacing: -0.022em;}
+.ogt-subtitle {color: var(--ogt-muted); font-size: 1.02rem; margin: .4rem 0 1.5rem; max-width: 56rem;}
+.ogt-section {display: flex; align-items: baseline; gap: .5rem; font-size: 1.08rem; font-weight: 650;
+              color: var(--ogt-ink); margin: 1.8rem 0 .7rem;}
+.ogt-section::before {content: ""; width: 4px; height: 1.05em; border-radius: 2px; background: var(--ogt-brand-700);
+                      align-self: center;}
+.ogt-section small {font-weight: 400; font-size: .88rem; color: var(--ogt-muted);}
+
+/* Bandeau d'accueil */
+.ogt-hero-box {
+    position: relative; overflow: hidden;
+    background:
+        radial-gradient(900px 300px at 110% -40%, rgba(127, 209, 174, .28), transparent 60%),
+        radial-gradient(500px 220px at -10% 120%, rgba(127, 209, 174, .14), transparent 60%),
+        linear-gradient(120deg, var(--ogt-brand-900) 0%, var(--ogt-brand-700) 100%);
+    color: #E6EFEA;
+    border-radius: var(--ogt-radius-xl);
+    padding: 2.4rem 2.6rem;
+    margin-bottom: 1.8rem;
+    box-shadow: var(--ogt-shadow-lg);
+}
+.ogt-hero-box h1 {color: #FFFFFF; font-size: 2.2rem; margin: .2rem 0 .6rem; padding: 0; letter-spacing: -0.025em;}
+.ogt-hero-box p {color: #C9DCD3; font-size: 1.06rem; max-width: 54rem; margin: 0;}
+.ogt-hero-box .ogt-eyebrow {color: var(--ogt-brand-300);}
+
+/* Cartes de fonctionnalité */
+.ogt-card {
+    background: var(--ogt-surface);
+    border: 1px solid var(--ogt-line);
+    border-radius: var(--ogt-radius-lg);
+    padding: 1.4rem 1.5rem;
+    height: 100%;
+    box-shadow: var(--ogt-shadow-xs);
+    transition: transform var(--ogt-base) var(--ogt-ease), box-shadow var(--ogt-base) var(--ogt-ease),
+                border-color var(--ogt-base) var(--ogt-ease);
+}
+.ogt-card:hover {transform: translateY(-2px); box-shadow: var(--ogt-shadow-md); border-color: #CFE0D7;}
+.ogt-card .head {display: flex; align-items: center; gap: .8rem; margin-bottom: .5rem;}
+.ogt-card .pic {flex: 0 0 2.6rem; height: 2.6rem; border-radius: var(--ogt-radius-md);
+                background: var(--ogt-brand-100); color: var(--ogt-brand-700);
+                display: flex; align-items: center; justify-content: center; font-size: 1.25rem;}
+.ogt-card .tag {font-size: .7rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+                color: var(--ogt-brand-700);}
+.ogt-card h3 {font-size: 1.22rem; margin: .1rem 0 0; padding: 0;}
+.ogt-card p {color: var(--ogt-ink-2); font-size: .95rem; margin: .2rem 0 .7rem;}
+.ogt-card ul {margin: 0; padding: 0; list-style: none; color: var(--ogt-ink-2); font-size: .93rem;}
+.ogt-card li {display: flex; gap: .5rem; align-items: flex-start; margin: .35rem 0;}
+.ogt-card li .ogt-icon {color: var(--ogt-brand-500); font-size: 1.1em; margin-top: .12em;}
+
+/* Étapes numérotées */
+.ogt-step {display: flex; gap: 1rem; align-items: flex-start; padding: .85rem 0;
+           border-bottom: 1px dashed var(--ogt-line);}
+.ogt-step:last-child {border-bottom: none;}
+.ogt-step .n {flex: 0 0 2.1rem; height: 2.1rem; border-radius: 999px;
+              background: linear-gradient(180deg, var(--ogt-brand-500), var(--ogt-brand-700));
+              color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+              font-weight: 700; font-size: .95rem; box-shadow: 0 3px 8px -2px rgba(14, 90, 67, .45);}
+.ogt-step .t {font-weight: 650; color: var(--ogt-ink);}
+.ogt-step .d {color: var(--ogt-ink-2); font-size: .93rem; margin-top: .12rem;}
+
+/* Badges & bannières de statut */
+.ogt-badge {display: inline-flex; align-items: center; gap: .35rem; padding: .24rem .72rem .24rem .55rem;
+            border-radius: 999px; font-size: .82rem; font-weight: 600; border: 1px solid; white-space: nowrap;
+            line-height: 1.3;}
+.ogt-badge .ogt-icon {font-size: 1.05rem; vertical-align: 0;}
+.ogt-banner {display: flex; gap: 1rem; align-items: flex-start; border-radius: var(--ogt-radius-lg);
+             padding: 1.1rem 1.3rem; border: 1px solid; border-left-width: 6px; margin: .3rem 0 1.1rem;
+             box-shadow: var(--ogt-shadow-xs);}
+.ogt-banner > .ogt-icon {font-size: 1.75rem; line-height: 1.1; vertical-align: 0;}
+.ogt-banner .t {font-weight: 700; font-size: 1.12rem;}
+.ogt-banner .d {font-size: .95rem; margin-top: .2rem; color: #2B2B2B;}
+.ogt-legend-row {display: flex; gap: .8rem; align-items: center; margin: .55rem 0;}
+.ogt-legend-row .d {color: var(--ogt-ink-2); font-size: .92rem;}
+
+/* Encadré conseil */
+.ogt-tip {display: flex; gap: .65rem; align-items: flex-start; background: var(--ogt-brand-50);
+          border: 1px solid #D8E8DF; border-radius: var(--ogt-radius-md); padding: .85rem 1rem;
+          color: #2B3A33; font-size: .92rem; margin-top: .8rem;}
+.ogt-tip .ogt-icon {color: var(--ogt-brand-700); font-size: 1.25rem; vertical-align: 0;}
+
+/* Résultat principal */
+.ogt-hero {font-size: 2.4rem; font-weight: 700; color: var(--ogt-ink); line-height: 1.1; letter-spacing: -0.025em;}
+.ogt-muted {color: var(--ogt-muted); font-size: .9rem;}
+.ogt-label {font-size: .72rem; font-weight: 600; color: var(--ogt-muted); text-transform: uppercase;
+            letter-spacing: .07em;}
+
+/* Liste clé / valeur */
+.ogt-kv {display: grid; grid-template-columns: 10rem 1fr; row-gap: .5rem; column-gap: .8rem; font-size: .93rem;}
+.ogt-kv .k {color: var(--ogt-muted);}
+.ogt-kv .v {color: var(--ogt-ink); font-weight: 500;}
+
+/* Jauge de pureté */
+.ogt-gauge {position: relative; height: 12px; background: var(--ogt-line-soft); border-radius: 999px;
+            margin: .7rem 0 .35rem; overflow: visible;}
+.ogt-gauge .fill {position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+                  transform-origin: left center;}
+.ogt-gauge .mark {position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--ogt-ink);
+                  border-radius: 1px;}
+.ogt-gauge-legend {display: flex; justify-content: space-between; font-size: .8rem; color: var(--ogt-muted);}
+
+/* Frise du cycle de 20 séances */
+.ogt-steps {display: grid; gap: 4px; margin: .6rem 0 .4rem;}
+.ogt-steps span {height: 10px; border-radius: 3px; background: var(--ogt-line);}
+.ogt-steps span.done {background: var(--ogt-data-1);}
+.ogt-steps span.current {background: #9DC8F7;}
+
+/* Pied de page */
+.ogt-footer {display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 3.2rem;
+             padding-top: 1.1rem; border-top: 1px solid var(--ogt-line); color: var(--ogt-subtle); font-size: .8rem;}
+
+/* 10. Utilitaires ---------------------------------------------------------- */
+.ogt-tnum {font-variant-numeric: tabular-nums;}
+.ogt-nowrap {white-space: nowrap;}
+
+/* 11. Responsive & impression ---------------------------------------------- */
+@media (max-width: 900px) {
+    .block-container {padding-left: 1rem; padding-right: 1rem;}
+    .ogt-hero-box {padding: 1.6rem 1.4rem; border-radius: var(--ogt-radius-lg);}
+    .ogt-hero-box h1 {font-size: 1.7rem;}
+    .ogt-title {font-size: 1.6rem;}
+    .ogt-hero {font-size: 1.9rem;}
+    .ogt-kv {grid-template-columns: 1fr; row-gap: .1rem;}
+    .ogt-kv .v {margin-bottom: .45rem;}
+    .ogt-steps {gap: 2px;}
+}
+@media print {
+    [data-testid="stHeader"], [data-testid="stFileUploaderDropzone"], button {display: none !important;}
+    .block-container {padding-top: 1rem;}
+    .ogt-hero-box, .ogt-card, [data-testid="stMetric"] {box-shadow: none !important;}
+}

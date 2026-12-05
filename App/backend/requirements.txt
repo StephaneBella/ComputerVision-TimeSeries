@@ -1,0 +1,18 @@
+# --- API ---
+Django>=5.0,<6.0
+djangorestframework>=3.15
+drf-spectacular>=0.27
+python-dotenv>=1.0
+
+# --- Calcul / images ---
+numpy>=1.26,<2.0
+pandas>=2.0
+pillow>=10.0
+matplotlib>=3.8
+
+# --- Modèles ---
+torch>=2.2
+neuralprophet>=0.9
+
+# --- Données de marché ---
+yfinance>=0.2.50

@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Oryza Global Trading — Animations
+   --------------------------------------------------------------------------
+   Mouvements courts (≤ 600 ms) et sobres : ils guident l'œil vers le résultat
+   sans ralentir l'utilisateur. Entièrement désactivés si le système demande
+   de réduire les animations (prefers-reduced-motion).
+   ========================================================================== */
+
+/* Images clés ------------------------------------------------------------- */
+@keyframes ogt-fade-up {
+    from {opacity: 0; transform: translate3d(0, 10px, 0);}
+    to   {opacity: 1; transform: translate3d(0, 0, 0);}
+}
+@keyframes ogt-fade-in {
+    from {opacity: 0;}
+    to   {opacity: 1;}
+}
+@keyframes ogt-slide-in {
+    from {opacity: 0; transform: translate3d(-12px, 0, 0);}
+    to   {opacity: 1; transform: translate3d(0, 0, 0);}
+}
+@keyframes ogt-scale-in {
+    from {opacity: 0; transform: scale(.96);}
+    to   {opacity: 1; transform: scale(1);}
+}
+@keyframes ogt-grow-x {
+    from {transform: scaleX(0);}
+    to   {transform: scaleX(1);}
+}
+@keyframes ogt-pop {
+    0%   {opacity: 0; transform: scaleY(.3);}
+    70%  {opacity: 1; transform: scaleY(1.15);}
+    100% {opacity: 1; transform: scaleY(1);}
+}
+@keyframes ogt-pulse {
+    0%, 100% {box-shadow: 0 0 0 0 rgba(37, 125, 224, .45);}
+    50%      {box-shadow: 0 0 0 4px rgba(37, 125, 224, 0);}
+}
+@keyframes ogt-sheen {
+    from {transform: translateX(-120%) skewX(-18deg);}
+    to   {transform: translateX(260%) skewX(-18deg);}
+}
+@keyframes ogt-shimmer {
+    from {background-position: -400px 0;}
+    to   {background-position: 400px 0;}
+}
+
+/* Entrée des pages --------------------------------------------------------- */
+.ogt-eyebrow, .ogt-title    {animation: ogt-fade-up 420ms var(--ogt-ease, ease-out) both;}
+.ogt-subtitle               {animation: ogt-fade-up 480ms var(--ogt-ease, ease-out) 60ms both;}
+.ogt-section                {animation: ogt-fade-in 400ms ease-out both;}
+
+/* Bandeau d'accueil : apparition + reflet lumineux unique */
+.ogt-hero-box {animation: ogt-scale-in 520ms var(--ogt-ease, ease-out) both;}
+.ogt-hero-box::after {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .10), transparent);
+    animation: ogt-sheen 1400ms ease-in-out 350ms 1 both;
+    pointer-events: none;
+}
+
+/* Cartes et indicateurs : apparition en cascade */
+.ogt-card {animation: ogt-fade-up 480ms var(--ogt-ease, ease-out) both;}
+[data-testid="stHorizontalBlock"] > div:nth-child(2) .ogt-card {animation-delay: 90ms;}
+[data-testid="stMetric"] {animation: ogt-fade-up 420ms var(--ogt-ease, ease-out) both;}
+[data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetric"] {animation-delay: 60ms;}
+[data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetric"] {animation-delay: 120ms;}
+[data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"] {animation-delay: 180ms;}
+
+/* Étapes du guide : une par une */
+.ogt-step {animation: ogt-fade-up 380ms var(--ogt-ease, ease-out) both;}
+.ogt-step:nth-child(2) {animation-delay: 60ms;}
+.ogt-step:nth-child(3) {animation-delay: 120ms;}
+.ogt-step:nth-child(4) {animation-delay: 180ms;}
+.ogt-step:nth-child(5) {animation-delay: 240ms;}
+.ogt-step:nth-child(6) {animation-delay: 300ms;}
+
+/* Résultats ---------------------------------------------------------------- */
+.ogt-banner {animation: ogt-slide-in 420ms var(--ogt-ease, ease-out) both;}
+.ogt-hero   {animation: ogt-scale-in 380ms var(--ogt-ease, ease-out) both;}
+.ogt-badge  {animation: ogt-fade-in 300ms ease-out both;}
+[data-testid="stPlotlyChart"] {animation: ogt-fade-in 500ms ease-out both;}
+[data-testid="stImage"]       {animation: ogt-scale-in 420ms var(--ogt-ease, ease-out) both;}
+
+/* Jauge de pureté : remplissage progressif */
+.ogt-gauge .fill {animation: ogt-grow-x 800ms var(--ogt-ease, ease-out) 150ms both;}
+.ogt-gauge .mark {animation: ogt-fade-in 300ms ease-out 700ms both;}
+
+/* Frise du cycle : les séances écoulées se remplissent l'une après l'autre,
+   la séance en cours pulse doucement */
+.ogt-steps span.done {animation: ogt-pop 320ms var(--ogt-ease, ease-out) both;
+                      animation-delay: calc(var(--i, 0) * 30ms);}
+.ogt-steps span.current {animation: ogt-pulse 1.8s ease-in-out 700ms infinite;}
+
+/* Attente : squelette chatoyant (classe utilisable sur n'importe quel bloc) */
+.ogt-skeleton {
+    background: linear-gradient(90deg, #ECEFED 0%, #F6F7F6 50%, #ECEFED 100%);
+    background-size: 800px 100%;
+    animation: ogt-shimmer 1.3s linear infinite;
+    border-radius: var(--ogt-radius-sm, 8px);
+}
+
+/* Accessibilité : aucune animation si l'utilisateur le demande ------------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
+    }
+    .ogt-hero-box::after {display: none;}
+}

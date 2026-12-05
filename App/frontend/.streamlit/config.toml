@@ -1,0 +1,42 @@
+# Configuration Streamlit — Oryza Global Trading
+# Remplace les réglages par défaut de Streamlit pour une interface d'entreprise.
+
+[server]
+port = 8501
+headless = true                 # pas d'ouverture automatique du navigateur / pas de prompt e-mail
+runOnSave = false
+maxUploadSize = 300             # Mo — aligné sur la taille max d'une archive de lot côté backend
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false        # aucune télémétrie envoyée à Streamlit
+
+[client]
+toolbarMode = "minimal"         # masque le menu développeur (Rerun, Settings, Deploy…)
+showErrorDetails = "none"       # jamais de stacktrace côté utilisateur
+
+[runner]
+fastReruns = true
+
+[logger]
+level = "warning"
+
+[theme]
+base = "light"
+primaryColor = "#0E5A43"
+backgroundColor = "#F6F7F6"
+secondaryBackgroundColor = "#ECEFED"
+textColor = "#191919"
+linkColor = "#0E5A43"
+linkUnderline = false
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseFontSize = 15
+baseRadius = "medium"
+buttonRadius = "medium"
+borderColor = "#DDE2DF"
+dataframeBorderColor = "#E7E7E7"
+dataframeHeaderBackgroundColor = "#F1F3F2"
+showWidgetBorder = true
+showSidebarBorder = false
+chartCategoricalColors = ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"]
