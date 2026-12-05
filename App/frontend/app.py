@@ -32,7 +32,13 @@ BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 @st.cache_resource(show_spinner="Démarrage du serveur d'analyse…")
 def start_embedded_backend():
     env = {**os.environ, "DJANGO_ALLOWED_HOSTS": "127.0.0.1,localhost"}
-    subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"], cwd=BACKEND_DIR, env=env, check=True)
+    result = subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"],
+                            cwd=BACKEND_DIR, env=env, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stdout, result.stderr, flush=True)          # visible dans les logs Streamlit Cloud
+        st.error("Le serveur d'analyse n'a pas pu démarrer.", icon=":material/error:")
+        st.code(result.stderr[-3000:] or result.stdout[-3000:])
+        st.stop()
     proc = subprocess.Popen([sys.executable, "manage.py", "runserver", "127.0.0.1:8080", "--noreload", "--insecure"],
                             cwd=BACKEND_DIR, env=env)
     for _ in range(90):                       # jusqu'à 90 s pour démarrer
