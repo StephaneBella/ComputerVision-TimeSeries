@@ -1,0 +1,8 @@
+{
+  "best_model": "NeuralProphet",
+  "lookback": 20,
+  "horizon": 20,
+  "last_date": "2026-11-06",
+  "val_rRMSE": 1.1197258635764016,
+  "test_rRMSE": 1.0256313226960558
+}
