@@ -21,6 +21,34 @@ st.set_page_config(
                 "About": "**Oryza Global Trading** — plateforme interne RiceScan & Market Desk."},
 )
 ui.apply_style()
+
+
+# ------------------------
+import os, subprocess, sys, time
+import requests
+
+BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
+
+@st.cache_resource(show_spinner="Démarrage du serveur d'analyse…")
+def start_embedded_backend():
+    env = {**os.environ, "DJANGO_ALLOWED_HOSTS": "127.0.0.1,localhost"}
+    subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"], cwd=BACKEND_DIR, env=env, check=True)
+    proc = subprocess.Popen([sys.executable, "manage.py", "runserver", "127.0.0.1:8080", "--noreload", "--insecure"],
+                            cwd=BACKEND_DIR, env=env)
+    for _ in range(90):                       # jusqu'à 90 s pour démarrer
+        try:
+            requests.get(f"{api.API_URL}/api/health/", timeout=2)
+            return proc
+        except requests.RequestException:
+            time.sleep(1)
+    return proc
+
+if os.getenv("OGT_EMBEDDED_BACKEND") == "1":
+    start_embedded_backend()
+# ------------------------
+
+
+
 st.logo(str(ASSETS / "logo_light.svg"), size="large", icon_image=str(ASSETS / "icon.svg"))
 
 # Navigation par onglets en haut de page (plus de sidebar)
