@@ -30,9 +30,50 @@ def confirm_refresh(history_days: int):
         st.rerun()
 
 
+def refresh_actuals(history_days: int, before: dict):
+    """Récupère les derniers cours réels et prépare le message à afficher après le rechargement."""
+    try:
+        with st.spinner("Récupération des derniers cours de clôture sur Yahoo Finance…"):
+            new = api.nvda_refresh_actuals(history_days)
+    except api.ApiError as e:
+        st.session_state["actuals_error"] = e.message
+        return
+    except Exception as exc:                       # garde-fou : trace complète dans les logs, message lisible à l'écran
+        import traceback
+        traceback.print_exc()
+        st.session_state["actuals_error"] = f"Actualisation impossible ({type(exc).__name__} : {exc})."
+        return
+    if new["cycle"]["refreshed_now"]:
+        st.session_state["actuals_msg"] = (
+            "Les 20 séances sont désormais connues : la prévision a été archivée et une nouvelle a démarré.",
+            ":material/autorenew:")
+        return
+    added = new["cycle"]["trading_days_elapsed"] - before["elapsed"]
+    if added > 0:
+        st.session_state["actuals_msg"] = (
+            f"{added} nouvelle(s) valeur(s) réelle(s) ajoutée(s) : comparaison mise à jour.",
+            ":material/check_circle:")
+    elif new["market"]["last_close_date"] != before["last_close_date"]:
+        st.session_state["actuals_msg"] = ("Derniers cours mis à jour.", ":material/check_circle:")
+    else:
+        st.session_state["actuals_msg"] = (
+            f"Déjà à jour : aucune nouvelle séance clôturée depuis le "
+            f"{ui.short_date(new['market']['last_close_date'])}.", ":material/info:")
+
+
+def fetched_label(iso: str | None) -> str:
+    if not iso:
+        return "inconnue"
+    return pd.Timestamp(iso).tz_convert("UTC").strftime("%d/%m/%Y à %H:%M") + " (UTC)"
+
+
 if st.session_state.pop("refresh_done", False):
     st.toast("Nouvelle prévision calculée.", icon=":material/check_circle:")
 if err := st.session_state.pop("refresh_error", None):
+    st.error(err, icon=":material/error:")
+if msg := st.session_state.pop("actuals_msg", None):
+    st.toast(msg[0], icon=msg[1])
+if err := st.session_state.pop("actuals_error", None):
     st.error(err, icon=":material/error:")
 
 period = st.session_state.get("nvda_period", "3 mois")
@@ -64,10 +105,18 @@ with k3:
 
 # ---- Avancement du cycle ----------------------------------------------------
 with st.container(border=True):
-    st.markdown(f"**Prévision en cours : séance {cy['trading_days_elapsed']} sur {cy['horizon']}**")
+    head, action = st.columns([3, 1], vertical_alignment="center")
+    head.markdown(f"**Prévision en cours : séance {cy['trading_days_elapsed']} sur {cy['horizon']}**")
+    if action.button("Actualiser les valeurs réelles", icon=":material/sync:", type="primary", width="stretch",
+                     help="Récupère sur Yahoo Finance les derniers cours de clôture et les compare à la prévision. "
+                          "La prévision elle-même n'est pas modifiée."):
+        refresh_actuals(PERIODS[period], {"elapsed": cy["trading_days_elapsed"],
+                                          "last_close_date": m["last_close_date"]})
+        st.rerun()
     ui.cycle_steps(cy["trading_days_elapsed"], cy["horizon"])
     st.caption(f"Calculée à partir du cours du {ui.short_date(cy['origin_date'])} ({ui.money(cy['origin_price'])}). "
-               f"Nouvelle prévision automatique après le {ui.short_date(cy['expected_refresh_after'])}.")
+               f"Nouvelle prévision automatique après le {ui.short_date(cy['expected_refresh_after'])}. "
+               f"Cours réels récupérés le {fetched_label(m.get('fetched_at'))}.")
 
 # ---- Graphique --------------------------------------------------------------
 choice = st.segmented_control("Période affichée", list(PERIODS), default=period, key="nvda_period_ctrl")
@@ -88,7 +137,7 @@ with st.expander("Prévu vs réalisé, séance par séance"):
         p2.metric("Écart moyen en %", ui.pct_points(perf["mape_pct"], signed=False))
     else:
         st.caption("Aucune séance réalisée depuis le calcul de la prévision : la comparaison apparaîtra après "
-                   "la prochaine clôture.")
+                   "la prochaine clôture. Cliquez alors sur « Actualiser les valeurs réelles ».")
     st.dataframe(pd.DataFrame([{
         "Séance": f"J+{r['step']}",
         "Date": ui.short_date(r["date"]),

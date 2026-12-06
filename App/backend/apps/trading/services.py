@@ -22,7 +22,7 @@ from django.utils import timezone
 from apps.core.exceptions import MarketDataUnavailable
 
 from .forecaster import get_forecaster
-from .market_data import fetch_adjusted_close
+from .market_data import fetch_adjusted_close, last_fetched_at
 from .models import ForecastCycle
 
 _cycle_lock = threading.Lock()
@@ -88,16 +88,19 @@ def _context_until(series: pd.Series, origin) -> pd.Series:
     return context
 
 
-def get_current_cycle(force: bool = False, trigger: str = ForecastCycle.Trigger.AUTO, origin=None):
+def get_current_cycle(force: bool = False, trigger: str = ForecastCycle.Trigger.AUTO, origin=None,
+                      fresh: bool = False):
     """
     Renvoie (cycle_actif, série_de_marché, renouvelé_maintenant).
     `force=True` clôture le cycle courant et en émet un nouveau même s'il n'a pas expiré.
+    `fresh=True` ignore le cache et retélécharge les cours réels depuis Yahoo Finance (actualisation
+    des valeurs réelles) ; la prévision en cours est conservée, sauf si ses 20 séances sont désormais écoulées.
     `origin` (date) : émet la prévision comme si l'on était à cette date ; les cours réels déjà connus
     après l'origine servent ensuite à la comparaison prévu / réalisé.
     Le tout premier cycle utilise TRADING["INITIAL_ORIGIN"] (fin de la période testée dans le notebook).
     """
     ticker = settings.TRADING["TICKER"]
-    series = fetch_adjusted_close(ticker, use_cache=not (force or origin))
+    series = fetch_adjusted_close(ticker, use_cache=not (force or origin or fresh))
 
     with _cycle_lock:
         active = ForecastCycle.objects.filter(ticker=ticker, status=ForecastCycle.Status.ACTIVE).first()
@@ -105,7 +108,7 @@ def get_current_cycle(force: bool = False, trigger: str = ForecastCycle.Trigger.
                 and len(_sessions_after(series, active.origin_date)) < active.horizon:
             return active, series, False
 
-        if active and not force:
+        if active and not force and not fresh:
             # Cycle expiré : on rafraîchit le contexte (données fraîches) avant de reprévoir.
             series = fetch_adjusted_close(ticker, use_cache=False)
 
@@ -167,6 +170,7 @@ def build_forecast_payload(cycle: ForecastCycle, series: pd.Series, history_days
             "last_close_price": round(last_price, 4),
             "previous_close_price": round(prev_price, 4) if prev_price else None,
             "change_1d_pct": round((last_price / prev_price - 1) * 100, 3) if prev_price else None,
+            "fetched_at": last_fetched_at(cycle.ticker),
         },
         "cycle": {
             "id": cycle.id,

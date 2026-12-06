@@ -36,6 +36,20 @@ class NvdaForecastView(APIView):
         return Response(services.build_forecast_payload(cycle, series, _history_days(request), refreshed))
 
 
+class NvdaActualsRefreshView(APIView):
+    """
+    Actualise les valeurs réelles : retélécharge les derniers cours de clôture depuis Yahoo Finance
+    (sans cache) et met à jour la comparaison prévu / réalisé de la prévision en cours.
+    La prévision n'est pas recalculée, sauf si les 20 séances du cycle sont désormais écoulées.
+    """
+
+    @extend_schema(tags=[TAG], request=None, parameters=[HISTORY_PARAM], responses=OpenApiTypes.OBJECT,
+                   summary="Actualiser les cours réels (comparaison prévu / réalisé)")
+    def post(self, request):
+        cycle, series, refreshed = services.get_current_cycle(fresh=True)
+        return Response(services.build_forecast_payload(cycle, series, _history_days(request), refreshed))
+
+
 class NvdaForecastRefreshView(APIView):
     """Force la clôture du cycle courant et l'émission immédiate d'une nouvelle prévision."""
 

@@ -37,13 +37,18 @@ def _request(method: str, path: str, timeout: float = 60, **kwargs):
         raise ApiError(f"Le backend est injoignable ({API_URL}). Vérifiez que le serveur Django est démarré.")
     except requests.Timeout:
         raise ApiError("Le backend a mis trop de temps à répondre. Réessayez dans un instant.")
+    except requests.RequestException as exc:      # connexion coupée en cours de réponse, etc.
+        raise ApiError(f"La communication avec le backend a échoué ({type(exc).__name__}). Réessayez.")
     if response.status_code >= 400:
         try:
             message = _flatten(response.json())
         except ValueError:
-            message = f"Erreur HTTP {response.status_code}."
+            message = f"Erreur HTTP {response.status_code} sur {path}."
         raise ApiError(message, response.status_code)
-    return response.json()
+    try:
+        return response.json()
+    except ValueError:
+        raise ApiError(f"Réponse inattendue du backend sur {path} (pas du JSON).", response.status_code)
 
 
 def _clean(fields: dict) -> dict:
@@ -117,6 +122,15 @@ def _invalidate_history():
 @st.cache_data(ttl=300, show_spinner=False)
 def nvda_forecast(history_days: int = 120) -> dict:
     return _request("GET", "/api/trading/nvda/forecast/", timeout=300, params={"history_days": history_days})
+
+
+def nvda_refresh_actuals(history_days: int = 120) -> dict:
+    """Retélécharge les derniers cours réels (Yahoo Finance, sans cache) pour la comparaison prévu / réalisé."""
+    result = _request("POST", "/api/trading/nvda/actuals/refresh/", timeout=300,
+                      params={"history_days": history_days})
+    nvda_forecast.clear()
+    nvda_cycles.clear()
+    return result
 
 
 def nvda_refresh(history_days: int = 120) -> dict:

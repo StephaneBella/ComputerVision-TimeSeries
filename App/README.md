@@ -145,6 +145,7 @@ L'application est ensuite accessible sur http://localhost:8501.
 | Méthode | URL | Rôle |
 |---|---|---|
 | GET | `/api/trading/nvda/forecast/?history_days=120` | **Prévision NVIDIA** du cycle courant (renouvelée automatiquement à échéance) |
+| POST | `/api/trading/nvda/actuals/refresh/` | Actualiser les cours réels depuis Yahoo (sans cache) : met à jour la comparaison prévu / réalisé, sans recalculer la prévision |
 | POST | `/api/trading/nvda/forecast/refresh/` | Forcer une nouvelle prévision |
 | GET | `/api/trading/nvda/cycles/?status=CLOSED` | Historique des cycles et de leur performance réalisée |
 

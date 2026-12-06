@@ -115,7 +115,11 @@ with t_nvda:
             ("Lisez le graphique", "La ligne bleue montre les cours réels, la ligne orange en pointillés "
                                    "la prévision des 20 prochaines séances."),
             ("Suivez l'avancement du cycle", "La frise de 20 cases se remplit à chaque séance de bourse écoulée."),
-            ("Comparez prévu et réalisé", "Au fil des jours, l'application compare la prévision aux vrais cours."),
+            ("Actualisez les valeurs réelles", "Chaque jour de bourse, cliquez sur « Actualiser les valeurs réelles » "
+                                               "pour récupérer le dernier cours de clôture. Un nouveau point bleu "
+                                               "s'ajoute au graphique, en face de la prévision du même jour."),
+            ("Comparez prévu et réalisé", "Ouvrez « Prévu vs réalisé, séance par séance » : l'écart entre la "
+                                          "prévision et le cours réel s'affiche pour chaque séance déjà connue."),
         ])
     with right:
         st.markdown("**Le cycle de 20 séances**")
@@ -127,6 +131,9 @@ with t_nvda:
         ui.legend_rows([("HAUSSE", "le cours devrait monter de plus de 1 %"),
                         ("BAISSE", "le cours devrait baisser de plus de 1 %"),
                         ("NEUTRE", "variation attendue faible")], ui.DIRECTION)
+        ui.tip("Le cours de clôture du jour est disponible après la fermeture de la Bourse de New York "
+               "(vers 21h30 UTC, 20h30 UTC en été). Actualiser avant ne fait rien de mal : "
+               "l'application indique simplement qu'elle est déjà à jour.")
         ui.tip("La prévision est une aide à la décision, pas un conseil d'investissement.")
 
 with t_hist:
@@ -153,6 +160,11 @@ faq = [
     ("Pourquoi la prévision NVIDIA ne change-t-elle pas tous les jours ?",
      "C'est voulu : une prévision couvre 20 séances. Elle est ensuite comparée aux cours réels, puis remplacée "
      "par une nouvelle. Cela permet de mesurer honnêtement la qualité des prévisions."),
+    ("À quoi sert le bouton « Actualiser les valeurs réelles » ?",
+     "Il va chercher sur Yahoo Finance les derniers cours de clôture de NVIDIA. Les séances nouvellement "
+     "clôturées s'ajoutent au graphique et au tableau « Prévu vs réalisé ». La prévision elle-même ne change "
+     "pas. Seule exception : quand la 20e séance est connue, la prévision est archivée et une nouvelle démarre. "
+     "Sans clic, les cours se mettent aussi à jour tout seuls, mais seulement toutes les 15 minutes environ."),
     ("Le message « serveur ne répond pas » s'affiche",
      "Le service de calcul n'est pas démarré. Contactez l'administrateur de l'application."),
 ]
